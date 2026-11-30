@@ -146,7 +146,7 @@
     var x = new XMLHttpRequest();
     x.open(method, API + path, true);
     x.setRequestHeader("Authorization", "Bearer " + token);
-    if (body) { x.setRequestHeader("Content-Type", "application/json"); x.setRequestHeader("X-Request-Id", uuid()); }
+    if (body) x.setRequestHeader("Content-Type", "application/json");
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
       if (x.status === 0) return done("No connection to Todoist");
@@ -291,13 +291,13 @@
     if (li.className === "done") return;
     li.className = "done";
     var removed = [t.id].concat(descendants(t.id));
-    req("POST", "/tasks/" + t.id + "/close", {}, function (err) {
+    req("POST", "/tasks/" + t.id + "/close", null, function (err) {
       if (err) { li.className = ""; return toast(err === "AUTH" ? "Token problem" : "Couldn't complete: " + err); }
       if (t.due && t.due.is_recurring) { toast("Done: " + t.content); return sync(true); }
       tasks = tasks.filter(function (x) { return removed.indexOf(x.id) < 0; });
       setTimeout(render, 250);
       toast("Done: " + t.content, function () {
-        req("POST", "/tasks/" + t.id + "/reopen", {}, function () { sync(true); });
+        req("POST", "/tasks/" + t.id + "/reopen", null, function () { sync(true); });
       });
     });
   }
