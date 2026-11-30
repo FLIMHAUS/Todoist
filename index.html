@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Tasks</title>
+<style>
+  body { margin: 0; font-family: sans-serif; font-size: 17px; color: #202020; background: #fff; }
+  h1 { margin: 0; padding: 8px 10px; font-size: 18px; background: #db4c3f; color: #fff; }
+  #msg { padding: 8px 10px; font-size: 14px; color: #555; }
+  .err { color: #b00020 !important; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li button { display: block; width: 100%; text-align: left; font-size: 17px; padding: 12px 10px;
+              background: #fff; border: 0; border-bottom: 1px solid #ddd; color: #202020; }
+  li button:focus { background: #fde8e6; outline: 2px solid #db4c3f; }
+  li button.armed { background: #db4c3f; color: #fff; }
+  .due { display: block; font-size: 13px; color: #777; margin-top: 2px; }
+  .late { color: #d1453b; }
+  .armed .due { color: #fff; }
+  .bar { padding: 8px; }
+  .bar button, #setup button { width: 100%; font-size: 16px; padding: 10px; margin-top: 6px;
+              background: #eee; border: 1px solid #ccc; border-radius: 4px; }
+  #setup { padding: 10px; }
+  #setup input { width: 100%; font-size: 16px; padding: 8px; box-sizing: border-box; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<h1>My Tasks</h1>
+
+<div id="setup" class="hide">
+  <p>Paste your Todoist API token<br><small>(todoist.com &rarr; Settings &rarr; Integrations &rarr; Developer)</small></p>
+  <input id="tok" type="password" autocomplete="off">
+  <button id="saveBtn" type="button">Save</button>
+</div>
+
+<div id="main" class="hide">
+  <div id="msg"></div>
+  <ul id="list"></ul>
+  <div class="bar">
+    <button id="refreshBtn" type="button">Refresh</button>
+    <button id="allBtn" type="button">Show all tasks</button>
+    <button id="forgetBtn" type="button">Remove token</button>
+  </div>
+</div>
+
+<script>
+var API = "https://api.todoist.com/api/v1";
+var token = null;
+var showAll = false;
+
+function el(id) { return document.getElementById(id); }
+function msg(t, bad) { el("msg").innerHTML = ""; el("msg").appendChild(document.createTextNode(t)); el("msg").className = bad ? "err" : ""; }
+function getTok() { try { return localStorage.getItem("tl_token"); } catch (e) { return null; } }
+function setTok(t) { try { if (t) localStorage.setItem("tl_token", t); else localStorage.removeItem("tl_token"); } catch (e) {} }
+
+// Plain XMLHttpRequest for the widest browser support
+function req(method, path, done) {
+  var x = new XMLHttpRequest();
+  x.open(method, API + path, true);
+  x.setRequestHeader("Authorization", "Bearer " + token);
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    if (x.status === 0) return done("Can't reach Todoist. Check your internet.");
+    if (x.status === 401 || x.status === 403) return done("Token not accepted. Remove it and paste it again.");
+    if (x.status < 200 || x.status >= 300) return done("Todoist error " + x.status);
+    var data = null;
+    try { data = x.responseText ? JSON.parse(x.responseText) : null; } catch (e) {}
+    done(null, data);
+  };
+  x.send();
+}
+
+function getAll(path, done) {
+  var all = [];
+  function next(cursor) {
+    var p = path + (path.indexOf("?") < 0 ? "?" : "&") + "limit=200" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : "");
+    req("GET", p, function (err, res) {
+      if (err) return done(err);
+      var items = res && res.results ? res.results : [];
+      all = all.concat(items);
+      if (res && res.next_cursor) next(res.next_cursor); else done(null, all);
+    });
+  }
+  next(null);
+}
+
+function today() {
+  var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+}
+
+function load() {
+  msg("Loading...");
+  el("list").innerHTML = "";
+  var path = showAll ? "/tasks" : "/tasks/filter?query=" + encodeURIComponent("today | overdue");
+  getAll(path, function (err, tasks) {
+    if (err) return msg(err, true);
+    tasks.sort(function (a, b) {
+      var x = a.due ? a.due.date : "9", y = b.due ? b.due.date : "9";
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+    if (!tasks.length) return msg(showAll ? "No tasks." : "Nothing for today!");
+    msg(tasks.length + " task" + (tasks.length > 1 ? "s" : "") + (showAll ? "" : " today") + ". Press a task twice to complete it.");
+    var t0 = today();
+    for (var i = 0; i < tasks.length; i++) addRow(tasks[i], t0);
+  });
+}
+
+function addRow(t, t0) {
+  var li = document.createElement("li");
+  var b = document.createElement("button");
+  b.type = "button";
+  b.appendChild(document.createTextNode(t.content));
+  if (t.due) {
+    var s = document.createElement("span");
+    s.className = "due" + (t.due.date.slice(0, 10) < t0 ? " late" : "");
+    s.appendChild(document.createTextNode(t.due.string || t.due.date));
+    b.appendChild(s);
+  }
+  var timer = null;
+  b.onclick = function () {
+    if (b.className !== "armed") {
+      // First press: ask for a second press (no pop-up dialogs needed)
+      b.className = "armed";
+      b.firstChild.nodeValue = "Press again to complete: " + t.content;
+      timer = setTimeout(function () { b.className = ""; b.firstChild.nodeValue = t.content; }, 4000);
+      return;
+    }
+    clearTimeout(timer);
+    b.disabled = true;
+    b.firstChild.nodeValue = "Completing...";
+    req("POST", "/tasks/" + t.id + "/close", function (err) {
+      if (err) { b.disabled = false; b.className = ""; b.firstChild.nodeValue = t.content; return msg(err, true); }
+      li.parentNode.removeChild(li);
+      msg("Done: " + t.content);
+    });
+  };
+  li.appendChild(b);
+  el("list").appendChild(li);
+}
+
+function start() {
+  token = getTok();
+  if (token) { el("setup").className = "hide"; el("main").className = ""; load(); }
+  else { el("main").className = "hide"; el("setup").className = ""; }
+}
+
+el("saveBtn").onclick = function () {
+  var t = el("tok").value.replace(/\s+/g, "");
+  if (t) { setTok(t); el("tok").value = ""; start(); }
+};
+el("refreshBtn").onclick = load;
+el("allBtn").onclick = function () {
+  showAll = !showAll;
+  el("allBtn").firstChild.nodeValue = showAll ? "Show today only" : "Show all tasks";
+  load();
+};
+el("forgetBtn").onclick = function () { setTok(null); start(); };
+
+start();
+</script>
+</body>
+</html>
