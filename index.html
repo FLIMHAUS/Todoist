@@ -151,11 +151,41 @@
   .y2k #menu { background: rgba(12,10,40,.98); }
   .dark .p1 .check, .dark .p2 .check, .dark .p3 .check, .y2k .p1 .check, .y2k .p2 .check, .y2k .p3 .check { background-color: transparent; }
   .y2k .p1 .check { border-color: #ff8fa3; } .y2k .p2 .check { border-color: #ffc46b; } .y2k .p3 .check { border-color: #7fd4ff; }
+
+  /* ===== Y2K motion (original) ===== */
+  .y2k #fx .orb { position: absolute; border-radius: 50%; filter: blur(1px);
+    background: radial-gradient(circle, rgba(170,210,255,.55) 0%, rgba(120,160,255,.18) 45%, rgba(120,160,255,0) 70%);
+    animation: drift 26s ease-in-out infinite; }
+  .y2k #fx .o1 { width: 120px; height: 120px; left: -20px; top: 12%; }
+  .y2k #fx .o2 { width: 70px; height: 70px; right: 6%; top: 30%; animation-duration: 21s; animation-delay: -6s; }
+  .y2k #fx .o3 { width: 160px; height: 160px; right: -50px; bottom: 6%; animation-duration: 33s; animation-delay: -12s; opacity: .7; }
+  .y2k #fx .o4 { width: 36px; height: 36px; left: 40%; top: 60%; animation-duration: 18s; animation-delay: -3s; }
+  .y2k #fx .o5 { width: 22px; height: 22px; left: 18%; bottom: 18%; animation-duration: 15s; animation-delay: -9s; }
+  .y2k #fx .o6 { width: 14px; height: 14px; right: 30%; top: 14%; animation-duration: 12s; animation-delay: -4s; }
+  .y2k #fx .o7 { width: 90px; height: 90px; left: 30%; top: -30px; animation-duration: 29s; animation-delay: -15s; opacity: .6; }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: .55; }
+    25% { transform: translate(18px, -22px) scale(1.08); opacity: .85; }
+    50% { transform: translate(-12px, -40px) scale(.95); opacity: .5; }
+    75% { transform: translate(-24px, -12px) scale(1.05); opacity: .8; }
+  }
+  .y2k .task, .y2k .mi { transition: background .2s ease, box-shadow .2s ease, padding-left .2s ease; }
+  .y2k .task:focus { padding-left: 18px; }
+  .y2k .sub .task:focus { padding-left: 40px; }
+  .y2k .mi:focus { padding-left: 20px; }
+  .y2k li.enter { animation: rowIn .35s ease-out both; }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+  .y2k li.done { animation: rowOut .3s ease-in forwards; }
+  @keyframes rowOut { to { opacity: 0; transform: translateX(24px); } }
+  .y2k #menu:not(.hide) { animation: menuIn .22s ease-out; }
+  @keyframes menuIn { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+  .y2k .cat { animation: rowIn .5s ease-out both; }
+  @media (prefers-reduced-motion: reduce) { .y2k #fx .orb, .y2k li.enter, .y2k li.done, .y2k #menu:not(.hide) { animation: none; } }
   .hide { display: none !important; }
 </style>
 </head>
 <body>
-<div id="fx"><div class="rays"></div><span class="cube c1"></span><span class="cube c2"></span><span class="cube c3"></span></div>
+<div id="fx"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span><span class="orb o5"></span><span class="orb o6"></span><span class="orb o7"></span></div>
 
 <div id="top">
   <button id="menuBtn" type="button" aria-label="Menu">&#9776;</button>
@@ -191,7 +221,7 @@
   var token = null;
   var tasks = [], projects = [], sections = [];
   var view = { type: "today" };
-  var busy = false, toastTimer = null, toastAction = null, pendingFocus = null;
+  var busy = false, toastTimer = null, toastAction = null, pendingFocus = null, skipEnter = false;
 
   // ---------- helpers ----------
   function el(id) { return document.getElementById(id); }
@@ -262,7 +292,7 @@
         store("tl_cache", { tasks: tasks, projects: projects, sections: sections });
         var now = new Date();
         status("Updated " + pad(now.getHours()) + ":" + pad(now.getMinutes()));
-        render();
+        skipEnter = !!el("content").firstChild; render();
       };
     }
     getAll("/tasks", part("tasks"));
@@ -320,6 +350,48 @@
   }
   function projLabel(p) { var e = projEmoji(p); return e ? p.name.slice(e.length).replace(/^\s+/, "") || p.name : p.name; }
 
+
+
+  // ---------- sounds (generated in the app) ----------
+  var actx = null;
+  function soundOn() { return read("tl_sound") !== false; }
+  function ac() {
+    if (actx) return actx;
+    try { var C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } catch (e) {}
+    return actx;
+  }
+  function tone(freq, start, dur, vol, type) {
+    var c = ac(); if (!c) return;
+    var t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  var SOUNDS = {
+    move: function () { tone(1320, 0, 0.05, 0.05, "triangle"); },
+    select: function () { tone(880, 0, 0.09, 0.07); tone(1320, 0.05, 0.12, 0.06); },
+    back: function () { tone(990, 0, 0.08, 0.06); tone(660, 0.05, 0.12, 0.05); },
+    done: function () { tone(784, 0, 0.12, 0.07); tone(988, 0.07, 0.12, 0.07); tone(1319, 0.14, 0.25, 0.07); },
+    add: function () { tone(660, 0, 0.08, 0.06); tone(990, 0.06, 0.15, 0.06); },
+    start: function () { tone(392, 0, 0.6, 0.05); tone(587, 0.12, 0.6, 0.045); tone(784, 0.24, 0.8, 0.04); }
+  };
+  function sfx(name) {
+    if (!soundOn()) return;
+    try { var c = ac(); if (c && c.state === "suspended") c.resume(); SOUNDS[name](); } catch (e) {}
+  }
+  var lastFocus = null;
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (t === lastFocus) return;
+    lastFocus = t;
+    if (t && t.tagName === "BUTTON" || (t && t.tagName === "INPUT")) sfx("move");
+  });
+  var started = false;
+  function firstGesture() { if (started) return; started = true; if (ac() && actx.state === "suspended") actx.resume(); sfx("start"); }
+  document.addEventListener("keydown", firstGesture, true);
+  document.addEventListener("click", firstGesture, true);
 
   // ---------- themes ----------
   var THEMES = ["basic", "dark", "y2k"], THEME_NAMES = { basic: "Basic", dark: "Dark", y2k: "Y2K" };
@@ -428,6 +500,11 @@
         });
     }
     store("tl_view", view);
+    if (!skipEnter) {
+      var lis = c.querySelectorAll("li");
+      for (var k = 0; k < lis.length && k < 14; k++) { lis[k].className = "enter"; lis[k].style.animationDelay = (k * 35) + "ms"; }
+    }
+    skipEnter = false;
     if (focusIdx >= 0 || focusId) {
       var list = taskButtons(), target = null;
       for (var j = 0; j < list.length; j++) if (list[j].getAttribute("data-id") === focusId) target = list[j];
@@ -540,8 +617,8 @@
 
   // ---------- actions ----------
   function complete(t, li) {
-    if (li.className === "done") return;
-    li.className = "done";
+    if (li.className.indexOf("done") >= 0) return;
+    li.className = "done"; sfx("done");
     var btns = taskButtons(), idx = 0;
     for (var i = 0; i < btns.length; i++) if (btns[i].getAttribute("data-id") === t.id) idx = i;
     var removed = [t.id].concat(descendants(t.id));
@@ -549,7 +626,7 @@
       if (err) { li.className = ""; return toast(err === "AUTH" ? "Token problem" : "Couldn't complete: " + err); }
       if (t.due && t.due.is_recurring) { pendingFocus = { id: t.id, idx: idx }; toast("Done: " + t.content); return sync(true); }
       tasks = tasks.filter(function (x) { return removed.indexOf(x.id) < 0; });
-      setTimeout(function () { pendingFocus = { id: null, idx: idx }; render(); }, 250);
+      setTimeout(function () { pendingFocus = { id: null, idx: idx }; skipEnter = true; render(); }, 300);
       toast("Done: " + t.content, function () {
         req("POST", "/tasks/" + t.id + "/reopen", null, function () { sync(true); });
       });
@@ -570,7 +647,7 @@
     req("POST", "/tasks", body, function (err, created) {
       el("addBtn").disabled = false;
       if (err) return toast("Couldn't add: " + err);
-      el("addInput").value = ""; updatePreview();
+      el("addInput").value = ""; updatePreview(); sfx("add");
       if (created && created.id) { tasks.push(created); render(); }
       else sync(true);
       el("addInput").focus();
@@ -628,6 +705,14 @@
       themeBtn.focus();
     };
     f.appendChild(themeBtn);
+    var sndBtn = mk("button", "", "Sounds: " + (soundOn() ? "On" : "Off"));
+    sndBtn.type = "button";
+    sndBtn.onclick = function () {
+      store("tl_sound", !soundOn());
+      sndBtn.innerHTML = ""; sndBtn.appendChild(document.createTextNode("Sounds: " + (soundOn() ? "On" : "Off")));
+      sfx("select");
+    };
+    f.appendChild(sndBtn);
     var catBtn = mk("button", "", "Cat when all done: " + (catOn() ? "On" : "Off"));
     catBtn.type = "button";
     catBtn.onclick = function () {
@@ -643,7 +728,7 @@
     if (first) first.focus();
   }
   function closeMenu() { el("menu").className = "hide"; }
-  function go(v) { view = v; closeMenu(); render(); window.scrollTo(0, 0); }
+  function go(v) { sfx("select"); view = v; closeMenu(); render(); window.scrollTo(0, 0); }
 
   // ---------- screens ----------
   function showSetup(msg) {
@@ -671,7 +756,7 @@
       store("tl_token", t); el("tokInput").value = ""; showApp();
     });
   };
-  el("menuBtn").onclick = function () { if (el("menu").className === "hide") openMenu(); else closeMenu(); };
+  el("menuBtn").onclick = function () { if (el("menu").className === "hide") { sfx("select"); openMenu(); } else { sfx("back"); closeMenu(); } };
   el("addBtn").onclick = addTask;
   el("addInput").onkeydown = function (e) { if (e.keyCode === 13) addTask(); };
   el("addInput").oninput = updatePreview;
