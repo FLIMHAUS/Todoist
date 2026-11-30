@@ -674,6 +674,42 @@
   el("toastBtn").onclick = function () { var a = toastAction; el("toast").className = "hide"; toastAction = null; if (a) a(); };
   document.addEventListener("visibilitychange", function () { if (!document.hidden && token) sync(true); });
 
+  // ---------- keypad navigation: up/down moves one item at a time ----------
+  function navList() {
+    var list = [];
+    function add(nodes) { for (var i = 0; i < nodes.length; i++) if (nodes[i].offsetParent !== null && !nodes[i].disabled) list.push(nodes[i]); }
+    if (el("menu").className !== "hide") {
+      list.push(el("menuBtn"));
+      add(el("menu").querySelectorAll(".mi, .mfoot button"));
+    } else if (el("app").className !== "hide") {
+      list.push(el("menuBtn"));
+      list.push(el("addInput"));
+      add(el("content").querySelectorAll(".task"));
+    } else {
+      add([el("tokInput"), el("tokBtn")]);
+    }
+    return list;
+  }
+  function keepVisible(node) {
+    try { node.scrollIntoView(false); } catch (e) {}
+    var r = node.getBoundingClientRect(), top = el("top").offsetHeight + 4;
+    if (node !== el("menuBtn") && r.top < top) window.scrollBy(0, r.top - top - 8);
+    if (node === el("addInput")) window.scrollTo(0, 0);
+  }
+  document.addEventListener("keydown", function (e) {
+    var k = e.key, c = e.keyCode;
+    var up = k === "ArrowUp" || k === "Up" || c === 38;
+    var down = k === "ArrowDown" || k === "Down" || c === 40;
+    if (!up && !down) return;
+    var list = navList(); if (!list.length) return;
+    var i = list.indexOf(document.activeElement);
+    var next;
+    if (i < 0) next = up ? list[0] : list[Math.min(2, list.length - 1)];
+    else next = list[Math.max(0, Math.min(list.length - 1, i + (up ? -1 : 1)))];
+    e.preventDefault();
+    if (next && next !== document.activeElement) { next.focus(); keepVisible(next); }
+  }, true);
+
   applyTheme();
   token = read("tl_token");
   if (!token || typeof token !== "string") { token = null; try { var raw = localStorage.getItem("tl_token"); if (raw && raw.charAt(0) !== '"') { token = raw; store("tl_token", raw); } } catch (e) {} }
