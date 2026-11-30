@@ -51,6 +51,7 @@
   .done .check { background: #b0b0b0; border-color: #b0b0b0; }
   .done .name { text-decoration: line-through; color: #b0b0b0; }
 
+  .cat { display: block; width: 100%; max-width: 480px; margin: 0 auto; }
   .empty { text-align: center; color: #999; padding: 40px 20px; }
   .empty b { display: block; font-size: 30px; margin-bottom: 6px; }
   #status { font-size: 12px; color: #999; text-align: center; padding: 10px; }
@@ -66,7 +67,7 @@
   .mi .cnt { color: #999; font-size: 13px; }
   .mhead { padding: 12px 14px 4px; font-size: 12px; font-weight: bold; color: #999; text-transform: uppercase; }
   .mfoot { padding: 16px 14px 24px; font-size: 12px; color: #aaa; }
-  .mfoot button { background: none; border: 0; color: #999; font-size: 12px; text-decoration: underline; padding: 4px 0; }
+  .mfoot button { display: block; background: none; border: 0; color: #999; font-size: 12px; text-decoration: underline; padding: 4px 0; text-align: left; }
 
   /* Toast */
   #toast { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 20; background: #333; color: #fff; border-radius: 6px; padding: 10px 12px; font-size: 14px; display: flex; align-items: center; }
@@ -233,6 +234,21 @@
     return friendlyDay(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
 
+  function catOn() { return read("tl_cat") !== false; }
+  var COLORS = {
+    berry_red: "#b8256f", red: "#db4035", orange: "#ff9933", yellow: "#fad000", olive_green: "#afb83b",
+    lime_green: "#7ecc49", green: "#299438", mint_green: "#6accbc", teal: "#158fad", sky_blue: "#14aaf5",
+    light_blue: "#96c3eb", blue: "#4073ff", grape: "#884dff", violet: "#af38eb", lavender: "#eb96eb",
+    magenta: "#e05194", salmon: "#ff8d85", charcoal: "#808080", grey: "#b8b8b8", taupe: "#ccac93"
+  };
+  function projColor(p) { return (p && COLORS[p.color]) || "#808080"; }
+  // If a project name starts with an emoji, use it as the icon
+  function projEmoji(p) {
+    var m = p && p.name && p.name.match(/^(\ud83c[\udde6-\uddff]\ud83c[\udde6-\uddff]|[\ud800-\udbff][\udc00-\udfff](?:\ufe0f)?|[\u2600-\u27bf](?:\ufe0f)?)/);
+    return m ? m[1] : null;
+  }
+  function projLabel(p) { var e = projEmoji(p); return e ? p.name.slice(e.length).replace(/^\s+/, "") || p.name : p.name; }
+
   // ---------- rendering ----------
   function taskRow(t, showProject) {
     var li = mk("li");
@@ -252,10 +268,10 @@
     }
     var kids = childrenOf(t.id).length;
     if (kids) meta.push({ text: kids + " subtask" + (kids > 1 ? "s" : "") });
-    if (showProject) { var p = byId(projects, t.project_id); if (p && !p.inbox_project) meta.push({ text: "#" + p.name }); }
+    if (showProject) { var p = byId(projects, t.project_id); if (p && !p.inbox_project) meta.push({ text: (projEmoji(p) || "#") + " " + projLabel(p), color: projEmoji(p) ? null : projColor(p) }); }
     if (meta.length) {
       var m = mk("span", "meta");
-      meta.forEach(function (x, i) { if (i) m.appendChild(document.createTextNode(" · ")); m.appendChild(mk("span", x.cls || "", x.text)); });
+      meta.forEach(function (x, i) { if (i) m.appendChild(document.createTextNode(" \u00b7 ")); var sp = mk("span", x.cls || "", x.text); if (x.color) sp.style.color = x.color; m.appendChild(sp); });
       body.appendChild(m);
     }
     b.appendChild(body);
@@ -298,12 +314,15 @@
       due.sort(function (a, b) { return (b.priority - a.priority) || order(a, b); });
       var late = due.filter(function (t) { return dueDay(t) < t0; });
       var now = due.filter(function (t) { return dueDay(t) === t0; });
-      if (!due.length) c.appendChild(emptyMsg("✔", "All done for today!"));
+      if (!due.length) {
+        if (catOn()) { var img = mk("img", "cat"); img.src = "done.jpg"; img.alt = "Good. All done for today :)"; c.appendChild(img); }
+        else c.appendChild(emptyMsg("\u2714", "All done for today!"));
+      }
       if (late.length) { c.appendChild(mk("div", "group late", "Overdue")); var u1 = mk("ul"); late.forEach(function (t) { u1.appendChild(taskRow(t, true)); }); c.appendChild(u1); }
       if (now.length) { c.appendChild(mk("div", "group", "Today")); var u2 = mk("ul"); now.forEach(function (t) { u2.appendChild(taskRow(t, true)); }); c.appendChild(u2); }
     } else {
       var p = byId(projects, view.id);
-      setTitle(p.inbox_project ? "Inbox" : p.name);
+      setTitle(p.inbox_project ? "Inbox" : (projEmoji(p) ? projEmoji(p) + " " + projLabel(p) : p.name));
       el("addInput").placeholder = "Add to " + (p.inbox_project ? "Inbox" : p.name);
       var top = tasks.filter(function (t) { return t.project_id === p.id && (!t.parent_id || !byId(tasks, t.parent_id)); }).sort(order);
       if (!top.length) c.appendChild(emptyMsg("✔", "No tasks here."));
@@ -478,10 +497,12 @@
   }
 
   // ---------- menu ----------
-  function menuItem(icon, label, count, on, fn) {
+  function menuItem(icon, label, count, on, fn, color) {
     var b = mk("button", "mi" + (on ? " on" : ""));
     b.type = "button";
-    b.appendChild(mk("span", "ic", icon));
+    var ic = mk("span", "ic", icon);
+    if (color) { ic.style.color = color; ic.style.fontWeight = "bold"; }
+    b.appendChild(ic);
     b.appendChild(mk("span", "lbl", label));
     if (count) b.appendChild(mk("span", "cnt", String(count)));
     b.onclick = fn;
@@ -496,7 +517,8 @@
       .sort(function (a, b) { return order(a, b); });
     if (rest.length) m.appendChild(mk("div", "mhead", "Projects"));
     function addProj(p, depth) {
-      var b = menuItem("#", p.name, projectCount(p.id), view.id === p.id, function () { go({ type: "project", id: p.id }); });
+      var em = projEmoji(p);
+      var b = menuItem(em || "#", projLabel(p), projectCount(p.id), view.id === p.id, function () { go({ type: "project", id: p.id }); }, em ? null : projColor(p));
       if (depth) b.style.paddingLeft = (14 + depth * 18) + "px";
       m.appendChild(b);
       rest.filter(function (c) { return c.parent_id === p.id; }).forEach(function (c) { addProj(c, depth + 1); });
@@ -508,6 +530,14 @@
     out.type = "button";
     out.onclick = function () { store("tl_token", null); store("tl_cache", null); closeMenu(); showSetup(""); };
     f.appendChild(out);
+    var catBtn = mk("button", "", "Cat when all done: " + (catOn() ? "On" : "Off"));
+    catBtn.type = "button";
+    catBtn.onclick = function () {
+      store("tl_cat", !catOn());
+      catBtn.innerHTML = ""; catBtn.appendChild(document.createTextNode("Cat when all done: " + (catOn() ? "On" : "Off")));
+      render();
+    };
+    f.appendChild(catBtn);
     m.appendChild(f);
     m.className = "";
     var first = m.querySelector(".mi.on") || m.querySelector(".mi");
