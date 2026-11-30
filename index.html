@@ -696,18 +696,31 @@
     if (node !== el("menuBtn") && r.top < top) window.scrollBy(0, r.top - top - 8);
     if (node === el("addInput")) window.scrollTo(0, 0);
   }
+  // The phone's browser sometimes moves the highlight itself as well, which made it skip one.
+  // So: let the browser move first, then check where it landed and correct it if needed.
+  var navTarget = null, navTimer = null, navLast = 0;
   document.addEventListener("keydown", function (e) {
     var k = e.key, c = e.keyCode;
     var up = k === "ArrowUp" || k === "Up" || c === 38;
     var down = k === "ArrowDown" || k === "Down" || c === 40;
     if (!up && !down) return;
+    var now = Date.now();
+    if (now - navLast < 60) { e.preventDefault(); return; }   // same press reported twice
+    navLast = now;
     var list = navList(); if (!list.length) return;
-    var i = list.indexOf(document.activeElement);
-    var next;
-    if (i < 0) next = up ? list[0] : list[Math.min(2, list.length - 1)];
-    else next = list[Math.max(0, Math.min(list.length - 1, i + (up ? -1 : 1)))];
-    e.preventDefault();
-    if (next && next !== document.activeElement) { next.focus(); keepVisible(next); }
+    var from = navTarget || document.activeElement;            // base on where we're heading, not where the browser put it
+    var i = list.indexOf(from);
+    var next = i < 0 ? (up ? list[0] : list[Math.min(2, list.length - 1)])
+                     : list[Math.max(0, Math.min(list.length - 1, i + (up ? -1 : 1)))];
+    if (!next) return;
+    if (from !== el("addInput")) e.preventDefault();            // stops page scrolling where the browser allows it
+    navTarget = next;
+    clearTimeout(navTimer);
+    navTimer = setTimeout(function () {
+      if (document.activeElement !== navTarget) navTarget.focus();
+      keepVisible(navTarget);
+      navTarget = null;
+    }, 40);
   }, true);
 
   applyTheme();
