@@ -210,6 +210,29 @@
   function projectCount(pid) { return tasks.filter(function (t) { return t.project_id === pid && !t.parent_id; }).length; }
   function todayCount() { var t0 = today(); return tasks.filter(function (t) { var d = dueDay(t); return d && d <= t0; }).length; }
 
+
+  // Friendly Dutch date labels: Vandaag, Morgen, Overmorgen, weekday, or "30 dec"
+  var NL_DAYS = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+  var NL_MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  function friendlyDay(d) {
+    var base = new Date(); base.setHours(0, 0, 0, 0);
+    var dd = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = Math.round((dd - base) / 86400000);
+    if (diff === 0) return "Vandaag";
+    if (diff === 1) return "Morgen";
+    if (diff === 2) return "Overmorgen";
+    if (diff === -1) return "Gisteren";
+    if (diff > 2 && diff < 7) { var w = NL_DAYS[dd.getDay()]; return w.charAt(0).toUpperCase() + w.slice(1); }
+    return dd.getDate() + " " + NL_MON[dd.getMonth()] + (dd.getFullYear() !== base.getFullYear() ? " " + dd.getFullYear() : "");
+  }
+  function friendlyDue(due) {
+    if (!due || !due.date) return "";
+    var s = due.date;
+    if (s.length <= 10) { var p = s.split("-"); return friendlyDay(new Date(+p[0], +p[1] - 1, +p[2])); }
+    var d = /Z$|[+-]\d\d:?\d\d$/.test(s) ? new Date(s) : new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16));
+    return friendlyDay(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
   // ---------- rendering ----------
   function taskRow(t, showProject) {
     var li = mk("li");
@@ -223,7 +246,7 @@
     var meta = [];
     var d = dueDay(t);
     if (d) {
-      var t0 = today(), label = t.due.string || d;
+      var t0 = today(), label = friendlyDue(t.due);
       var cls = d < t0 ? "late" : d === t0 ? "today" : "";
       meta.push({ text: (t.due.is_recurring ? "↻ " : "") + label, cls: cls });
     }
@@ -384,7 +407,7 @@
     if (date) {
       out.date = dayStr(date);
       var diff = Math.round((date - base) / 86400000);
-      out.label = (diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : "") + (diff <= 1 ? " · " : "") + DAYNAMES[date.getDay()] + " " + date.getDate() + " " + MONNAMES[date.getMonth()] + (date.getFullYear() !== base.getFullYear() ? " " + date.getFullYear() : "");
+      out.label = friendlyDay(date);
       if (hour !== null) {
         var dt = new Date(date.getTime()); dt.setHours(hour, minute, 0, 0);
         out.datetime = dt.toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -399,7 +422,7 @@
     if (!v.replace(/\s/g, "")) { pv.className = "hide"; return; }
     var r = parseInput(v), bits = [];
     if (r.label) bits.push("📅 " + r.label);
-    else if (view.type === "today") bits.push("📅 Today");
+    else if (view.type === "today") bits.push("📅 Vandaag");
     if (r.priority) bits.push("P" + (5 - r.priority));
     if (!bits.length) { pv.className = "none"; txtSet(pv, "No date"); return; }
     pv.className = ""; txtSet(pv, bits.join("  ·  "));
