@@ -100,97 +100,15 @@
   .dark .group, .dark .mhead, .dark .meta, .dark #status, .dark .empty { color: #8a8a8a; }
   .dark #setup input { background: #242424; color: #eee; border-color: #444; }
 
-  /* ===== Y2K theme ===== */
-  body.y2k { color: #e6eeff; font-family: "Trebuchet MS", Verdana, Tahoma, sans-serif;
-    background: #07061a radial-gradient(ellipse at 30% 40%, #3b2f8f 0%, #1b1550 40%, #07061a 85%) fixed; }
-  #fx { display: none; }
-  .y2k #fx { display: block; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-  .y2k #fx .rays { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; opacity: .18;
-    background: repeating-conic-gradient(from 0deg at 35% 45%, rgba(120,170,255,.55) 0deg 2deg, transparent 2deg 14deg);
-    animation: spin 90s linear infinite; }
-  .y2k #fx .cube { position: absolute; width: 46px; height: 46px; border: 1px solid rgba(190,215,255,.55); border-radius: 4px;
-    background: linear-gradient(135deg, rgba(255,255,255,.35), rgba(120,160,255,.08) 50%, rgba(40,60,160,.25));
-    box-shadow: 0 0 14px rgba(110,160,255,.45), inset 0 0 10px rgba(255,255,255,.25); animation: float 14s ease-in-out infinite; }
-  .y2k #fx .c1 { left: 8%; top: 22%; } .y2k #fx .c2 { right: 10%; top: 55%; width: 34px; height: 34px; animation-delay: -5s; }
-  .y2k #fx .c3 { left: 30%; bottom: 8%; width: 28px; height: 28px; animation-delay: -9s; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes float { 0%,100% { transform: translateY(0) rotate(12deg); } 50% { transform: translateY(-26px) rotate(-18deg); } }
-  @media (prefers-reduced-motion: reduce) { .y2k #fx .rays, .y2k #fx .cube { animation: none; } }
-  .y2k #top, .y2k #setup, .y2k #app, .y2k #menu, .y2k #toast { position: relative; z-index: 1; }
-  .y2k #top { position: sticky; z-index: 5; background: linear-gradient(180deg, rgba(20,18,60,.92), rgba(20,18,60,.7));
-    border-bottom: 1px solid rgba(140,180,255,.35); box-shadow: 0 2px 12px rgba(80,120,255,.25); }
-  .y2k #title { color: #f3e86b; letter-spacing: .06em; text-shadow: 0 0 8px rgba(243,232,107,.6); }
-  .y2k #top button { color: #9fd0ff; text-shadow: 0 0 8px rgba(120,190,255,.8); }
-  .y2k #clock { display: block; }
-  #clock { display: none; font-size: 12px; color: #cfe0ff; padding-right: 10px; letter-spacing: .05em; white-space: nowrap; }
-  .y2k #addBar, .y2k #preview { background: rgba(15,14,45,.55); border-color: rgba(140,180,255,.2); }
-  .y2k #preview { color: #8ff0c8; }
-  .y2k #addInput { background: rgba(255,255,255,.06); border: 1px solid rgba(140,180,255,.4); color: #fff; border-radius: 3px; }
-  .y2k #addInput:focus { border-color: #7fd4ff; box-shadow: 0 0 8px rgba(127,212,255,.6); background: rgba(255,255,255,.1); }
-  .y2k #addBtn { background: linear-gradient(180deg, #6aa8ff, #2a4fd6); border: 1px solid #a9ccff; border-radius: 3px; box-shadow: 0 0 8px rgba(90,150,255,.6); }
-  .y2k ul { background: transparent; }
-  .y2k li { border-color: rgba(140,180,255,.12); }
-  .y2k .task, .y2k .mi { background: rgba(255,255,255,.035); color: #e6eeff; }
-  .y2k .task:focus, .y2k .mi:focus { background: linear-gradient(90deg, rgba(90,140,255,.35), rgba(90,140,255,.05)); box-shadow: inset 3px 0 0 #7fd4ff; }
-  .y2k .task:focus .name, .y2k .mi:focus .lbl { color: #f3e86b; text-shadow: 0 0 6px rgba(243,232,107,.5); }
-  .y2k .check { border-color: #b9ccf5; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), rgba(255,255,255,0) 60%); box-shadow: 0 0 5px rgba(150,190,255,.6); }
-  .y2k .group, .y2k .mhead { color: #7fd4ff; letter-spacing: .1em; }
-  .y2k .group.late { color: #ff8fa3; }
-  .y2k .meta, .y2k #status, .y2k .empty, .y2k .mi .cnt { color: #9fb2e0; }
-  .y2k .meta .today { color: #8ff0c8; } .y2k .meta .late { color: #ff8fa3; }
-  .y2k .done .name { color: #7180a8; }
-  .y2k #menu { position: fixed; background: rgba(12,10,40,.94); }
-  .y2k .mi.on { color: #f3e86b; }
-  .y2k .mfoot button { color: #9fb2e0; }
-  .y2k #toast { position: fixed; background: rgba(20,18,60,.95); border: 1px solid rgba(140,180,255,.45); box-shadow: 0 0 12px rgba(90,140,255,.5); }
-  .y2k #setup input { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(140,180,255,.45); }
-  .y2k #setup button { background: linear-gradient(180deg, #6aa8ff, #2a4fd6); }
-  .y2k #setup p { color: #b5c4ea; }
-  .y2k .cat { border-top: 1px solid rgba(140,180,255,.3); border-bottom: 1px solid rgba(140,180,255,.3); }
-  .y2k .mi { border-bottom: 1px solid rgba(140,180,255,.15); }
-  .y2k #menu { background: rgba(12,10,40,.98); }
-  .dark .p1 .check, .dark .p2 .check, .dark .p3 .check, .y2k .p1 .check, .y2k .p2 .check, .y2k .p3 .check { background-color: transparent; }
-  .y2k .p1 .check { border-color: #ff8fa3; } .y2k .p2 .check { border-color: #ffc46b; } .y2k .p3 .check { border-color: #7fd4ff; }
-
-  /* ===== Y2K motion (original) ===== */
-  .y2k #fx .orb { position: absolute; border-radius: 50%; filter: blur(1px);
-    background: radial-gradient(circle, rgba(170,210,255,.55) 0%, rgba(120,160,255,.18) 45%, rgba(120,160,255,0) 70%);
-    animation: drift 26s ease-in-out infinite; }
-  .y2k #fx .o1 { width: 120px; height: 120px; left: -20px; top: 12%; }
-  .y2k #fx .o2 { width: 70px; height: 70px; right: 6%; top: 30%; animation-duration: 21s; animation-delay: -6s; }
-  .y2k #fx .o3 { width: 160px; height: 160px; right: -50px; bottom: 6%; animation-duration: 33s; animation-delay: -12s; opacity: .7; }
-  .y2k #fx .o4 { width: 36px; height: 36px; left: 40%; top: 60%; animation-duration: 18s; animation-delay: -3s; }
-  .y2k #fx .o5 { width: 22px; height: 22px; left: 18%; bottom: 18%; animation-duration: 15s; animation-delay: -9s; }
-  .y2k #fx .o6 { width: 14px; height: 14px; right: 30%; top: 14%; animation-duration: 12s; animation-delay: -4s; }
-  .y2k #fx .o7 { width: 90px; height: 90px; left: 30%; top: -30px; animation-duration: 29s; animation-delay: -15s; opacity: .6; }
-  @keyframes drift {
-    0%, 100% { transform: translate(0, 0) scale(1); opacity: .55; }
-    25% { transform: translate(18px, -22px) scale(1.08); opacity: .85; }
-    50% { transform: translate(-12px, -40px) scale(.95); opacity: .5; }
-    75% { transform: translate(-24px, -12px) scale(1.05); opacity: .8; }
-  }
-  .y2k .task, .y2k .mi { transition: background .2s ease, box-shadow .2s ease, padding-left .2s ease; }
-  .y2k .task:focus { padding-left: 18px; }
-  .y2k .sub .task:focus { padding-left: 40px; }
-  .y2k .mi:focus { padding-left: 20px; }
-  .y2k li.enter { animation: rowIn .35s ease-out both; }
-  @keyframes rowIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-  .y2k li.done { animation: rowOut .3s ease-in forwards; }
-  @keyframes rowOut { to { opacity: 0; transform: translateX(24px); } }
-  .y2k #menu:not(.hide) { animation: menuIn .22s ease-out; }
-  @keyframes menuIn { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
-  .y2k .cat { animation: rowIn .5s ease-out both; }
-  @media (prefers-reduced-motion: reduce) { .y2k #fx .orb, .y2k li.enter, .y2k li.done, .y2k #menu:not(.hide) { animation: none; } }
+  .dark .p1 .check, .dark .p2 .check, .dark .p3 .check { background-color: transparent; }
   .hide { display: none !important; }
 </style>
 </head>
 <body>
-<div id="fx"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span><span class="orb o5"></span><span class="orb o6"></span><span class="orb o7"></span></div>
 
 <div id="top">
   <button id="menuBtn" type="button" aria-label="Menu">&#9776;</button>
   <div id="title">Tasks</div>
-  <div id="clock"></div>
 </div>
 
 <div id="setup" class="hide">
@@ -394,22 +312,14 @@
   document.addEventListener("click", firstGesture, true);
 
   // ---------- themes ----------
-  var THEMES = ["basic", "dark", "y2k"], THEME_NAMES = { basic: "Basic", dark: "Dark", y2k: "Y2K" };
-  var THEME_COLORS = { basic: "#db4c3f", dark: "#1f1f1f", y2k: "#141236" };
+  var THEMES = ["basic", "dark"], THEME_NAMES = { basic: "Basic", dark: "Dark" };
+  var THEME_COLORS = { basic: "#db4c3f", dark: "#1f1f1f" };
   function theme() { var t = read("tl_theme"); return THEMES.indexOf(t) >= 0 ? t : "basic"; }
   function applyTheme() {
     var t = theme();
     document.body.className = t === "basic" ? "" : t;
     var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", THEME_COLORS[t]);
-    tickClock();
   }
-  function tickClock() {
-    if (theme() !== "y2k") return;
-    var d = new Date();
-    var c = el("clock"); c.innerHTML = "";
-    c.appendChild(document.createTextNode(d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + "  " + pad(d.getHours()) + ":" + pad(d.getMinutes())));
-  }
-  setInterval(tickClock, 20000);
 
   // ---------- rendering ----------
   function taskRow(t, showProject) {
