@@ -26,6 +26,8 @@
   #addInput:focus { border-color: #db4c3f; outline: none; background: #fff; }
   #addBtn { width: 40px; margin-left: 6px; border: 0; border-radius: 6px; background: #db4c3f; color: #fff; font-size: 22px; line-height: 1; }
   #addBtn:disabled { opacity: .5; }
+  #preview { padding: 0 8px 6px; background: #fff; border-bottom: 1px solid #eee; font-size: 13px; color: #058527; margin-top: -1px; }
+  #preview.none { color: #999; }
 
   /* Lists */
   .group { padding: 10px 12px 4px; font-size: 13px; font-weight: bold; color: #808080; text-transform: uppercase; letter-spacing: .03em; }
@@ -102,6 +104,7 @@
     <input id="addInput" type="text" placeholder="Add task" autocomplete="off">
     <button id="addBtn" type="button" aria-label="Add">+</button>
   </div>
+  <div id="preview" class="hide"></div>
   <div id="content"></div>
   <div id="status"></div>
 </div>
@@ -301,6 +304,108 @@
     }
   }
 
+
+  // ---------- date reader (English + Dutch) ----------
+  var MONTHS = {
+    jan: 0, january: 0, januari: 0, feb: 1, february: 1, februari: 1, mar: 2, mrt: 2, march: 2, maart: 2,
+    apr: 3, april: 3, may: 4, mei: 4, jun: 5, june: 5, juni: 5, jul: 6, july: 6, juli: 6,
+    aug: 7, august: 7, augustus: 7, sep: 8, sept: 8, september: 8, oct: 9, okt: 9, october: 9, oktober: 9,
+    nov: 10, november: 10, dec: 11, december: 11
+  };
+  var WEEKDAYS = {
+    sunday: 0, sun: 0, zondag: 0, monday: 1, mon: 1, maandag: 1, tuesday: 2, tue: 2, tues: 2, dinsdag: 2,
+    wednesday: 3, wed: 3, woensdag: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, donderdag: 4,
+    friday: 5, fri: 5, vrijdag: 5, saturday: 6, sat: 6, zaterdag: 6
+  };
+  var DAYNAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var MONNAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function keys(o) { var a = []; for (var k in o) if (o.hasOwnProperty(k)) a.push(k); return a.sort(function (x, y) { return y.length - x.length; }).join("|"); }
+  var MON_RE = keys(MONTHS), DAY_RE = keys(WEEKDAYS);
+
+  function parseInput(raw) {
+    var text = " " + raw + " ", lower = text.toLowerCase();
+    var base = new Date(); base.setHours(0, 0, 0, 0);
+    var date = null, hour = null, minute = 0, prio = null, m;
+    function cut(match) { var i = lower.indexOf(match); if (i < 0) return; text = text.slice(0, i) + " " + text.slice(i + match.length); lower = text.toLowerCase(); }
+    function plus(n) { var d = new Date(base.getTime()); d.setDate(d.getDate() + n); return d; }
+
+    // priority p1..p4
+    if ((m = lower.match(/\s(p[1-4])(?=\s)/))) { prio = 5 - parseInt(m[1].charAt(1), 10); cut(m[0]); }
+
+    // time: 17:00, 17.30, at 5pm, om 5 uur, 9am
+    if ((m = lower.match(/\s(?:at |om |@)?([01]?\d|2[0-3])[:.]([0-5]\d)(?:\s?(am|pm))?(?:\s?uur)?(?=\s)/))) {
+      hour = +m[1]; minute = +m[2]; if (m[3] === "pm" && hour < 12) hour += 12; if (m[3] === "am" && hour === 12) hour = 0; cut(m[0]);
+    } else if ((m = lower.match(/\s(?:at |om |@)?(1[0-2]|0?[1-9])\s?(am|pm)(?=\s)/))) {
+      hour = +m[1] % 12 + (m[2] === "pm" ? 12 : 0); cut(m[0]);
+    } else if ((m = lower.match(/\s(?:at|om) ([01]?\d|2[0-3])(?:\s?uur)?(?=\s)/))) {
+      hour = +m[1]; cut(m[0]);
+    } else if ((m = lower.match(/\s([01]?\d|2[0-3]) uur(?=\s)/))) {
+      hour = +m[1]; cut(m[0]);
+    }
+
+    // relative words
+    if ((m = lower.match(/\s(day after tomorrow|overmorgen)(?=\s)/))) { date = plus(2); cut(m[0]); }
+    else if ((m = lower.match(/\s(tomorrow|tommorow|tommorrow|tomorow|tmrw|tmr|morgen)(?=\s)/))) { date = plus(1); cut(m[0]); }
+    else if ((m = lower.match(/\s(today|tonight|vandaag|vanavond|vanmiddag)(?=\s)/))) {
+      date = plus(0); if (hour === null && (m[1] === "tonight" || m[1] === "vanavond")) hour = 19; cut(m[0]);
+    }
+    else if ((m = lower.match(/\s(?:in|over) (\d{1,3}) (days?|dagen|dag|weeks?|weken|week)(?=\s)/))) {
+      date = plus(+m[1] * (/^(w)/.test(m[2]) ? 7 : 1)); cut(m[0]);
+    }
+    else if ((m = lower.match(/\s(next week|volgende week)(?=\s)/))) {
+      var d0 = plus(1); while (d0.getDay() !== 1) d0.setDate(d0.getDate() + 1); date = d0; cut(m[0]);
+    }
+    else if ((m = lower.match(new RegExp("\\s(?:(next|volgende|on|op) )?(" + DAY_RE + ")(?=\\s)")))) {
+      var wd = WEEKDAYS[m[2]], d1 = plus(1);
+      while (d1.getDay() !== wd) d1.setDate(d1.getDate() + 1);
+      date = d1; cut(m[0]);
+    }
+    // "30 december", "30 dec 2027", "december 30", "dec 30th"
+    else if ((m = lower.match(new RegExp("\\s(?:on |op )?(\\d{1,2})(?:st|nd|rd|th|e)? (" + MON_RE + ")\\.?(?: (\\d{4}))?(?=\\s)"))) ||
+             (m = lower.match(new RegExp("\\s(?:on |op )?(" + MON_RE + ")\\.? (\\d{1,2})(?:st|nd|rd|th|e)?(?:,? (\\d{4}))?(?=\\s)")))) {
+      var day, mon, yr = m[3] ? +m[3] : null;
+      if (/^\d/.test(m[1])) { day = +m[1]; mon = MONTHS[m[2]]; } else { mon = MONTHS[m[1]]; day = +m[2]; }
+      var d2 = new Date(yr || base.getFullYear(), mon, day);
+      if (!yr && d2 < base) d2.setFullYear(d2.getFullYear() + 1);
+      if (d2.getMonth() === mon) { date = d2; cut(m[0]); }
+    }
+    // 30/12, 30-12, 30/12/2026
+    else if ((m = lower.match(/\s(?:on |op )?(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?(?=\s)/))) {
+      var y3 = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : null;
+      var d3 = new Date(y3 || base.getFullYear(), +m[2] - 1, +m[1]);
+      if (!y3 && d3 < base) d3.setFullYear(d3.getFullYear() + 1);
+      if (d3.getMonth() === +m[2] - 1) { date = d3; cut(m[0]); }
+    }
+
+    if (hour !== null && !date) { date = plus(0); if (hour < new Date().getHours()) date = plus(1); }
+    var content = text.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (!content) content = raw.replace(/^\s+|\s+$/g, "");
+    var out = { content: content, date: null, datetime: null, label: "", priority: prio };
+    if (date) {
+      out.date = dayStr(date);
+      var diff = Math.round((date - base) / 86400000);
+      out.label = (diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : "") + (diff <= 1 ? " · " : "") + DAYNAMES[date.getDay()] + " " + date.getDate() + " " + MONNAMES[date.getMonth()] + (date.getFullYear() !== base.getFullYear() ? " " + date.getFullYear() : "");
+      if (hour !== null) {
+        var dt = new Date(date.getTime()); dt.setHours(hour, minute, 0, 0);
+        out.datetime = dt.toISOString().replace(/\.\d{3}Z$/, "Z");
+        out.label += " " + pad(hour) + ":" + pad(minute);
+      }
+    }
+    return out;
+  }
+
+  function updatePreview() {
+    var v = el("addInput").value, pv = el("preview");
+    if (!v.replace(/\s/g, "")) { pv.className = "hide"; return; }
+    var r = parseInput(v), bits = [];
+    if (r.label) bits.push("📅 " + r.label);
+    else if (view.type === "today") bits.push("📅 Today");
+    if (r.priority) bits.push("P" + (5 - r.priority));
+    if (!bits.length) { pv.className = "none"; txtSet(pv, "No date"); return; }
+    pv.className = ""; txtSet(pv, bits.join("  ·  "));
+  }
+  function txtSet(n, t) { n.innerHTML = ""; n.appendChild(document.createTextNode(t)); }
+
   // ---------- actions ----------
   function complete(t, li) {
     if (li.className === "done") return;
@@ -322,13 +427,18 @@
   function addTask() {
     var text = el("addInput").value.replace(/^\s+|\s+$/g, "");
     if (!text) return;
-    var body = { content: text };
-    if (view.type === "project") body.project_id = view.id; else body.due_string = "today";
+    var r = parseInput(text);
+    var body = { content: r.content };
+    if (view.type === "project") body.project_id = view.id;
+    if (r.datetime) body.due_datetime = r.datetime;
+    else if (r.date) body.due_date = r.date;
+    else if (view.type !== "project") body.due_date = today();
+    if (r.priority) body.priority = r.priority;
     el("addBtn").disabled = true;
     req("POST", "/tasks", body, function (err, created) {
       el("addBtn").disabled = false;
       if (err) return toast("Couldn't add: " + err);
-      el("addInput").value = "";
+      el("addInput").value = ""; updatePreview();
       if (created && created.id) { tasks.push(created); render(); }
       else sync(true);
       el("addInput").focus();
@@ -412,6 +522,8 @@
   el("menuBtn").onclick = function () { if (el("menu").className === "hide") openMenu(); else closeMenu(); };
   el("addBtn").onclick = addTask;
   el("addInput").onkeydown = function (e) { if (e.keyCode === 13) addTask(); };
+  el("addInput").oninput = updatePreview;
+  el("addInput").onkeyup = updatePreview;
   el("toastBtn").onclick = function () { var a = toastAction; el("toast").className = "hide"; toastAction = null; if (a) a(); };
   document.addEventListener("visibilitychange", function () { if (!document.hidden && token) sync(true); });
 
