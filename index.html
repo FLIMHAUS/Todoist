@@ -83,28 +83,152 @@
   #setupMsg { color: #b00020; font-size: 14px; }
 
 
-  /* ===== Dark theme ===== */
-  body.dark { background: #121212; color: #e6e6e6; }
-  .dark #top { background: #1f1f1f; border-bottom: 1px solid #2c2c2c; }
-  .dark #title { color: #ff8a7a; }
-  .dark #top button { color: #ff8a7a; }
-  .dark #addBar, .dark #preview { background: #1a1a1a; border-color: #2a2a2a; }
-  .dark #addInput { background: #242424; border-color: #333; color: #eee; }
-  .dark #addInput:focus { background: #2b2b2b; border-color: #ff6f61; }
-  .dark #addBtn { background: #ff6f61; }
-  .dark ul, .dark .task, .dark .mi, .dark #menu { background: #1a1a1a; color: #e6e6e6; }
-  .dark li, .dark .mi { border-color: #262626; }
-  .dark .task:focus, .dark .mi:focus { background: #3a2422; }
-  .dark .mi.on { color: #ff8a7a; }
-  .dark .check { border-color: #666; }
-  .dark .group, .dark .mhead, .dark .meta, .dark #status, .dark .empty { color: #8a8a8a; }
-  .dark #setup input { background: #242424; color: #eee; border-color: #444; }
+  /* ===== BASIC (original red) — dark mode ===== */
+  body.t-basic.dark { background: #121212; color: #e6e6e6; }
+  body.t-basic.dark #top { background: #1f1f1f; border-bottom: 1px solid #2c2c2c; }
+  body.t-basic.dark #title { color: #ff8a7a; }
+  body.t-basic.dark #top button { color: #ff8a7a; }
+  body.t-basic.dark #addBar, body.t-basic.dark #preview { background: #1a1a1a; border-color: #2a2a2a; }
+  body.t-basic.dark #addInput { background: #242424; border-color: #333; color: #eee; }
+  body.t-basic.dark #addInput:focus { background: #2b2b2b; border-color: #ff6f61; }
+  body.t-basic.dark #addBtn { background: #ff6f61; }
+  body.t-basic.dark ul, body.t-basic.dark .task, body.t-basic.dark .mi, body.t-basic.dark #menu { background: #1a1a1a; color: #e6e6e6; }
+  body.t-basic.dark li, body.t-basic.dark .mi { border-color: #262626; }
+  body.t-basic.dark .task:focus, body.t-basic.dark .mi:focus { background: #3a2422; }
+  body.t-basic.dark .mi.on { color: #ff8a7a; }
+  body.t-basic.dark .check { border-color: #666; }
+  body.t-basic.dark .group, body.t-basic.dark .mhead, body.t-basic.dark .meta, body.t-basic.dark #status, body.t-basic.dark .empty { color: #8a8a8a; }
+  body.t-basic.dark #setup input { background: #242424; color: #eee; border-color: #444; }
+  body.t-basic.dark .p1 .check, body.t-basic.dark .p2 .check, body.t-basic.dark .p3 .check { background-color: transparent; }
+  #prompt { display: none; }
 
-  .dark .p1 .check, .dark .p2 .check, .dark .p3 .check { background-color: transparent; }
+  /* ===== SWISS GRID (light / dark) ===== */
+  body.t-swiss { --bg: #ffffff; --fg: #111111; --mute: #7a7a7a; --soft: #e4e4e4; --acc: #ff4a1c;
+    background: var(--bg); color: var(--fg); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  body.t-swiss.dark { --bg: #000000; --fg: #f2f2f2; --mute: #8a8a8a; --soft: #262626; }
+  body.t-swiss #top { background: var(--bg); color: var(--fg); border-bottom: 1.5px solid var(--fg); }
+  body.t-swiss #top button { color: var(--fg); }
+  body.t-swiss #top button:focus { background: var(--fg); color: var(--bg); }
+  body.t-swiss #title { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  body.t-swiss #addBar, body.t-swiss #preview { background: var(--bg); border-color: var(--fg); }
+  body.t-swiss #addBar { border-bottom-width: 1.5px; }
+  body.t-swiss #addInput { background: var(--bg); color: var(--fg); border: 1.5px solid var(--fg); border-radius: 0; }
+  body.t-swiss #addInput:focus { box-shadow: inset 0 -3px 0 var(--acc); }
+  body.t-swiss #addBtn { background: var(--fg); color: var(--bg); border-radius: 0; }
+  body.t-swiss #preview { color: var(--mute); border-bottom: 0; }
+  body.t-swiss .group { font-size: 10px; letter-spacing: .1em; color: var(--mute); border-bottom: 1.5px solid var(--fg); padding: 14px 12px 5px; }
+  body.t-swiss .group.late { color: var(--acc); }
+  body.t-swiss ul, body.t-swiss .task { background: var(--bg); color: var(--fg); }
+  body.t-swiss li { border-color: var(--soft); }
+  body.t-swiss .task:focus { background: var(--fg); color: var(--bg); }
+  body.t-swiss .task:focus .meta, body.t-swiss .task:focus .meta span { color: var(--bg) !important; opacity: .8; }
+  body.t-swiss .check { width: 14px; height: 14px; margin: 3px 10px 0 0; border: 1.5px solid currentColor; border-radius: 0; background: none !important; }
+  body.t-swiss .p1 .check { border-color: var(--acc); }
+  body.t-swiss .p2 .check, body.t-swiss .p3 .check { border-color: currentColor; }
+  body.t-swiss .done .check { background: currentColor !important; }
+  body.t-swiss .done .name { color: var(--mute); }
+  body.t-swiss .meta { color: var(--mute); }
+  body.t-swiss .meta .late { color: var(--acc); }
+  body.t-swiss .meta .today { color: var(--fg); font-weight: bold; }
+  body.t-swiss #menu { background: var(--bg); }
+  body.t-swiss .mi { background: var(--bg); color: var(--fg); border-color: var(--soft); }
+  body.t-swiss .mi:focus { background: var(--fg); color: var(--bg); }
+  body.t-swiss .mi.on { color: var(--fg); }
+  body.t-swiss .mi.on .lbl::after { content: " \2190"; }
+  body.t-swiss .mi.on:focus { color: var(--bg); }
+  body.t-swiss .mi .cnt { color: var(--mute); }
+  body.t-swiss .mi:focus .cnt { color: var(--bg); }
+  body.t-swiss .mhead { color: var(--mute); letter-spacing: .1em; font-size: 10px; border-bottom: 1.5px solid var(--fg); }
+  body.t-swiss .mfoot button { color: var(--mute); }
+  body.t-swiss .mfoot button:focus { color: var(--fg); outline: none; }
+  body.t-swiss .empty, body.t-swiss #status { color: var(--mute); }
+  body.t-swiss #toast { background: var(--fg); color: var(--bg); border-radius: 0; }
+  body.t-swiss #toast button { color: var(--acc); }
+  body.t-swiss #setup input { border: 1.5px solid var(--fg); border-radius: 0; background: var(--bg); color: var(--fg); }
+  body.t-swiss #setup button { background: var(--fg); color: var(--bg); border-radius: 0; }
+  body.t-swiss #setup p { color: var(--mute); }
+
+  /* ===== BOOTLOADER (same look as the DASH bootloader) ===== */
+  body.t-boot { --bg: #040704; --fg: #7cff8a; --dim: #3c8a47; --hi: #eaffea; --warn: #ffb000; --bad: #ff5b5b;
+    background: var(--bg); color: var(--fg); font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 11.5px; line-height: 1.45; }
+  body.t-boot button, body.t-boot input { font-family: inherit; }
+  body.t-boot #top { background: var(--bg); color: var(--fg); border: 0; height: auto; padding: 8px 9px 4px; align-items: baseline; }
+  body.t-boot #top button { color: var(--fg); font-size: 11.5px; width: auto; height: auto; padding: 0 1px; margin-right: 6px; }
+  body.t-boot #top button::before { content: "["; } body.t-boot #top button::after { content: "]"; }
+  body.t-boot #top button:focus { background: var(--fg); color: var(--bg); }
+  body.t-boot #title { color: var(--dim); font-size: 11.5px; font-weight: normal; text-transform: lowercase; }
+  body.t-boot #title::before { content: "tasks.dat r09 \00b7  "; }
+  body.t-boot #addBar { background: var(--bg); border: 0; padding: 2px 9px 0; align-items: center; }
+  body.t-boot #addBar::before { content: "> "; color: var(--dim); white-space: pre; }
+  body.t-boot #addInput { background: transparent; color: var(--hi); border: 0; border-bottom: 1px dashed var(--dim); border-radius: 0; font-size: 12px; padding: 3px 2px; }
+  body.t-boot #addInput:focus { border-bottom-color: var(--fg); background: transparent; }
+  body.t-boot #addInput::placeholder { color: var(--dim); }
+  body.t-boot #addBtn { background: transparent; color: var(--fg); border: 0; border-radius: 0; width: auto; font-size: 11.5px; padding: 0 2px; margin-left: 6px; }
+  body.t-boot #addBtn::before { content: "["; } body.t-boot #addBtn::after { content: "]"; }
+  body.t-boot #addBtn:focus { background: var(--fg); color: var(--bg); outline: none; }
+  body.t-boot #preview { background: var(--bg); color: var(--dim); border: 0; font-size: 11px; padding: 0 9px 2px 22px; }
+  body.t-boot .group { color: var(--dim); font-weight: normal; font-size: 11.5px; letter-spacing: 0; text-transform: lowercase; padding: 9px 9px 1px; }
+  body.t-boot .group::before { content: "-- "; } body.t-boot .group::after { content: " --"; }
+  body.t-boot .group.late { color: var(--warn); }
+  body.t-boot ul, body.t-boot li, body.t-boot .task { background: transparent; border: 0; color: var(--fg); }
+  body.t-boot .task { padding: 1px 9px; font-size: 11.5px; line-height: 1.45; }
+  body.t-boot .sub .task { padding-left: 25px; } body.t-boot .sub .sub .task { padding-left: 41px; }
+  body.t-boot .task:focus { background: var(--fg); color: var(--bg); }
+  body.t-boot .task:focus .meta, body.t-boot .task:focus .meta span, body.t-boot .task:focus .check::before { color: var(--bg) !important; }
+  body.t-boot .check { width: auto; height: auto; border: 0; border-radius: 0; background: none !important; margin: 0 6px 0 0; }
+  body.t-boot .check::before { content: "[ OK ]"; color: var(--hi); }
+  body.t-boot .p1 .check::before { content: "[WARN]"; color: var(--warn); }
+  body.t-boot .done .check::before { content: "[DONE]"; color: var(--dim); }
+  body.t-boot .done .name { color: var(--dim); text-decoration: line-through; }
+  body.t-boot .meta { color: var(--dim); font-size: 11px; margin-top: 0; }
+  body.t-boot .meta .late { color: var(--warn); }
+  body.t-boot .meta .today { color: var(--hi); }
+  body.t-boot #menu { background: var(--bg); top: 26px; padding: 4px 0; counter-reset: cmd; }
+  body.t-boot .mi { background: transparent; color: var(--fg); border: 0; padding: 1px 9px; font-size: 11.5px; counter-increment: cmd; }
+  body.t-boot .mi::before { content: "> [" counter(cmd) "] "; white-space: pre; }
+  body.t-boot .mi .ic { display: none; }
+  body.t-boot .mi:focus { background: var(--fg); color: var(--bg); }
+  body.t-boot .mi:focus .cnt { color: var(--bg); }
+  body.t-boot .mi.on { color: var(--hi); font-weight: normal; }
+  body.t-boot .mi.on:focus { color: var(--bg); }
+  body.t-boot .mi .cnt { color: var(--dim); }
+  body.t-boot .mi .cnt::before { content: "("; } body.t-boot .mi .cnt::after { content: ")"; }
+  body.t-boot .mhead { color: var(--dim); font-weight: normal; font-size: 11.5px; text-transform: lowercase; padding: 9px 9px 1px; }
+  body.t-boot .mhead::before { content: "-- "; } body.t-boot .mhead::after { content: " --"; }
+  body.t-boot .mfoot { padding: 9px 0 20px; }
+  body.t-boot .mfoot::before { content: "-- config --"; display: block; color: var(--dim); padding: 0 9px 1px; }
+  body.t-boot .mfoot button { color: var(--fg); text-decoration: none; font-size: 11.5px; padding: 1px 9px; width: 100%; }
+  body.t-boot .mfoot button::before { content: "> "; color: var(--dim); }
+  body.t-boot .mfoot button:focus { color: var(--bg); background: var(--fg); outline: none; }
+  body.t-boot .mfoot button:focus::before { color: var(--bg); }
+  body.t-boot .empty { color: var(--dim); text-align: left; padding: 10px 9px; }
+  body.t-boot .empty b { display: inline; font-size: inherit; margin: 0 6px 0 0; color: var(--hi); }
+  body.t-boot #status { color: var(--dim); text-align: left; padding: 9px 9px 0; font-size: 11.5px; }
+  body.t-boot #status::before { content: "[ OK ] "; color: var(--hi); }
+  body.t-boot #status.err::before { content: "[FAIL] "; color: var(--bad); }
+  body.t-boot #prompt { display: block; padding: 2px 9px 24px; color: var(--fg); }
+  body.t-boot #prompt i { display: inline-block; width: .6em; background: var(--fg); animation: blink 1s steps(1) infinite; font-style: normal; }
+  @keyframes blink { 50% { opacity: 0; } }
+  body.t-boot #toast { background: var(--bg); color: var(--fg); border: 1px solid var(--fg); border-radius: 0; font-size: 11.5px; }
+  body.t-boot #toast::before { content: "[ OK ] "; color: var(--hi); white-space: pre; }
+  body.t-boot #toast button { color: var(--warn); }
+  body.t-boot #setup { padding: 10px 9px; }
+  body.t-boot #setup h2 { font-size: 11.5px; font-weight: normal; color: var(--dim); }
+  body.t-boot #setup input { background: transparent; color: var(--fg); border: 0; border-bottom: 1px dashed var(--dim); border-radius: 0; font-size: 12px; }
+  body.t-boot #setup button { background: transparent; color: var(--fg); border: 0; text-align: left; padding: 6px 0; font-size: 11.5px; }
+  body.t-boot #setup button::before { content: "> "; }
+  body.t-boot #setup button:focus { background: var(--fg); color: var(--bg); outline: none; }
+  body.t-boot #setup p { color: var(--dim); font-size: 11.5px; }
+  #bootScr { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; background: #040704; color: #7cff8a; padding: 10px;
+    font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow: hidden; }
+  #bootScr .dim { color: #3c8a47; } #bootScr .hi { color: #eaffea; } #bootScr .warn { color: #ffb000; }
+
   .hide { display: none !important; }
 </style>
 </head>
-<body>
+<body class="t-basic">
+<div id="bootScr" class="hide"></div>
 
 <div id="top">
   <button id="menuBtn" type="button" aria-label="Menu">&#9776;</button>
@@ -127,6 +251,7 @@
   <div id="preview" class="hide"></div>
   <div id="content"></div>
   <div id="status"></div>
+  <div id="prompt">root@kyf42:~$ <i>&nbsp;</i></div>
 </div>
 
 <div id="menu" class="hide"></div>
@@ -204,6 +329,7 @@
         if (err) failed = failed || err; else got[name] = data;
         if (--left > 0) return;
         busy = false;
+        if (onSynced) { var cb = onSynced; onSynced = null; cb(failed); }
         if (failed === "AUTH") { status(""); return showSetup("Token not accepted. Please paste it again."); }
         if (failed) return status(failed + (tasks.length ? " (showing saved list)" : ""), true);
         tasks = got.tasks; projects = got.projects; sections = got.sections;
@@ -311,15 +437,68 @@
   document.addEventListener("keydown", firstGesture, true);
   document.addEventListener("click", firstGesture, true);
 
-  // ---------- themes ----------
-  var THEMES = ["basic", "dark"], THEME_NAMES = { basic: "Basic", dark: "Dark" };
-  var THEME_COLORS = { basic: "#db4c3f", dark: "#1f1f1f" };
-  function theme() { var t = read("tl_theme"); return THEMES.indexOf(t) >= 0 ? t : "basic"; }
+  // ---------- themes (shared with the dashboard and weather page) ----------
+  var THEMES = ["basic", "swiss", "boot"], THEME_NAMES = { basic: "Basic", swiss: "Swiss grid", boot: "Bootloader" };
+  // Basic is only known to this app; the dashboard and weather page show Swiss grid for it.
+  function theme() { var t = read("tl_look") || read("db_theme"); return THEMES.indexOf(t) >= 0 ? t : "basic"; }
+  function setTheme(t) { store("tl_look", t); if (t !== "basic") store("db_theme", t); }
+  function dark() { return read("tl_theme") === "dark"; }
+  function bootAnim() { return read("db_bootanim") !== false; }
   function applyTheme() {
     var t = theme();
-    document.body.className = t === "basic" ? "" : t;
-    var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", THEME_COLORS[t]);
+    document.body.className = "t-" + t + (t !== "boot" && dark() ? " dark" : "");
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute("content", t === "boot" ? "#040704" : t === "swiss" ? (dark() ? "#000000" : "#ffffff") : (dark() ? "#1f1f1f" : "#db4c3f"));
   }
+
+  // ---------- bootloader startup sequence ----------
+  var onSynced = null, bootTimer = null;
+  function bootSequence() {
+    var scr = el("bootScr"), lines = [], pct = 0, step = 0, synced = null, bar = null;
+    var steps = [["TASKS.DAT r09", "dim"], ["unofficial build", "dim"], ["", ""],
+                 ["entry point ..... found", ""], ["sandbox ......... escaped", ""], ["mount /tasks .... rw", ""],
+                 ["payload ......... loaded", ""], ["", ""], ["Initializing", "hi"]];
+    function draw() { scr.innerHTML = ""; lines.forEach(function (l) { scr.appendChild(l); }); }
+    function add(t, c) { var d = mk("div", c || "", t); lines.push(d); return d; }
+    function end() {
+      clearInterval(bootTimer); bootTimer = null;
+      setTimeout(function () { scr.className = "hide"; }, 450);
+    }
+    function finish() {
+      if (synced === null || pct < 100) return;
+      add("");
+      if (synced === "ok") {
+        add("[ OK ] tasks.dat ... " + todayCount() + " items", "hi");
+        var t0 = today(), late = tasks.filter(function (t) { var d = dueDay(t); return d && d < t0; }).length;
+        add(late ? "[WARN] overdue ..... " + late : "[ OK ] overdue ..... 0", late ? "warn" : "hi");
+        add("[ OK ] projects .... " + projects.length, "hi");
+      } else add("[FAIL] todoist ..... cached", "warn");
+      add("boot ok. shell...", "dim");
+      draw(); end();
+    }
+    onSynced = function (failed) { synced = failed ? "fail" : "ok"; finish(); };
+    scr.className = ""; draw();
+    bootTimer = setInterval(function () {
+      if (step < steps.length) { add(steps[step][0], steps[step][1]); step++; if (step === steps.length) bar = add("", ""); draw(); return; }
+      pct = Math.min(100, pct + 12 + Math.round(Math.random() * 10));
+      var n = Math.round(pct / 6.25);
+      bar.textContent = "[" + new Array(n + 1).join("#") + new Array(17 - n).join("-") + "] " + pct + "%";
+      draw();
+      if (pct >= 100) { clearInterval(bootTimer); bootTimer = null; finish(); }
+    }, 110);
+  }
+  function skipBoot() {
+    if (el("bootScr").className === "hide") return false;
+    if (bootTimer) clearInterval(bootTimer); bootTimer = null; onSynced = null;
+    el("bootScr").className = "hide"; return true;
+  }
+  document.addEventListener("keydown", function (e) { if (skipBoot()) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("keydown", function (e) {
+    if (theme() !== "boot" || el("menu").className === "hide" || (document.activeElement && document.activeElement.tagName === "INPUT")) return;
+    var n = parseInt(e.key, 10); if (!(n >= 1 && n <= 9)) return;
+    var items = el("menu").querySelectorAll(".mi"); if (items[n - 1]) { e.preventDefault(); items[n - 1].focus(); items[n - 1].click(); }
+  }, true);
+  document.addEventListener("click", function () { skipBoot(); }, true);
 
   // ---------- rendering ----------
   function taskRow(t, showProject) {
@@ -606,15 +785,14 @@
     var out = mk("button", "", "Disconnect (remove token)");
     out.type = "button";
     out.onclick = function () { store("tl_token", null); store("tl_cache", null); closeMenu(); showSetup(""); };
-    var themeBtn = mk("button", "", "Theme: " + THEME_NAMES[theme()]);
-    themeBtn.type = "button";
-    themeBtn.onclick = function () {
-      var next = THEMES[(THEMES.indexOf(theme()) + 1) % THEMES.length];
-      store("tl_theme", next); applyTheme();
-      themeBtn.innerHTML = ""; themeBtn.appendChild(document.createTextNode("Theme: " + THEME_NAMES[next]));
-      themeBtn.focus();
-    };
-    f.appendChild(themeBtn);
+    function footBtn(label, fn) {
+      var b = mk("button", "", label()); b.type = "button";
+      b.onclick = function () { fn(); applyTheme(); b.innerHTML = ""; b.appendChild(document.createTextNode(label())); b.focus(); };
+      f.appendChild(b); return b;
+    }
+    footBtn(function () { return "Theme: " + THEME_NAMES[theme()]; }, function () { setTheme(THEMES[(THEMES.indexOf(theme()) + 1) % THEMES.length]); setTimeout(function () { openMenu(); var b = el("menu").querySelector(".mfoot button"); if (b) b.focus(); }, 0); });
+    if (theme() !== "boot") footBtn(function () { return "Mode: " + (dark() ? "Dark" : "Light"); }, function () { store("tl_theme", dark() ? "basic" : "dark"); });
+    else footBtn(function () { return "Startup screen: " + (bootAnim() ? "On" : "Off"); }, function () { store("db_bootanim", !bootAnim()); });
     var sndBtn = mk("button", "", "Sounds: " + (soundOn() ? "On" : "Off"));
     sndBtn.type = "button";
     sndBtn.onclick = function () {
@@ -653,6 +831,7 @@
     if (cache) { tasks = cache.tasks || []; projects = cache.projects || []; sections = cache.sections || []; }
     view = read("tl_view") || { type: "today" };
     render();
+    if (theme() === "boot" && bootAnim()) bootSequence();
     sync(false);
   }
 
@@ -673,6 +852,55 @@
   el("addInput").onkeyup = updatePreview;
   el("toastBtn").onclick = function () { var a = toastAction; el("toast").className = "hide"; toastAction = null; if (a) a(); };
   document.addEventListener("visibilitychange", function () { if (!document.hidden && token) sync(true); });
+
+  // ---------- keypad navigation: up/down moves one item at a time ----------
+  function navList() {
+    var list = [];
+    function add(nodes) { for (var i = 0; i < nodes.length; i++) if (nodes[i].offsetParent !== null && !nodes[i].disabled) list.push(nodes[i]); }
+    if (el("menu").className !== "hide") {
+      list.push(el("menuBtn"));
+      add(el("menu").querySelectorAll(".mi, .mfoot button"));
+    } else if (el("app").className !== "hide") {
+      list.push(el("menuBtn"));
+      list.push(el("addInput"));
+      add(el("content").querySelectorAll(".task"));
+    } else {
+      add([el("tokInput"), el("tokBtn")]);
+    }
+    return list;
+  }
+  function keepVisible(node) {
+    try { node.scrollIntoView(false); } catch (e) {}
+    var r = node.getBoundingClientRect(), top = el("top").offsetHeight + 4;
+    if (node !== el("menuBtn") && r.top < top) window.scrollBy(0, r.top - top - 8);
+    if (node === el("addInput")) window.scrollTo(0, 0);
+  }
+  // The phone's browser sometimes moves the highlight itself as well, which made it skip one.
+  // So: let the browser move first, then check where it landed and correct it if needed.
+  var navTarget = null, navTimer = null, navLast = 0;
+  document.addEventListener("keydown", function (e) {
+    var k = e.key, c = e.keyCode;
+    var up = k === "ArrowUp" || k === "Up" || c === 38;
+    var down = k === "ArrowDown" || k === "Down" || c === 40;
+    if (!up && !down) return;
+    var now = Date.now();
+    if (now - navLast < 60) { e.preventDefault(); return; }   // same press reported twice
+    navLast = now;
+    var list = navList(); if (!list.length) return;
+    var from = navTarget || document.activeElement;            // base on where we're heading, not where the browser put it
+    var i = list.indexOf(from);
+    var next = i < 0 ? (up ? list[0] : list[Math.min(2, list.length - 1)])
+                     : list[Math.max(0, Math.min(list.length - 1, i + (up ? -1 : 1)))];
+    if (!next) return;
+    if (from !== el("addInput")) e.preventDefault();            // stops page scrolling where the browser allows it
+    navTarget = next;
+    clearTimeout(navTimer);
+    navTimer = setTimeout(function () {
+      if (document.activeElement !== navTarget) navTarget.focus();
+      keepVisible(navTarget);
+      navTarget = null;
+    }, 40);
+  }, true);
 
   applyTheme();
   token = read("tl_token");
